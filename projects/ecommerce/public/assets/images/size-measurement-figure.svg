@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" width="360" height="480">
+  <defs>
+    <style>
+      .body{fill:#f8fafc;stroke:#e6eefc;stroke-width:2}
+      .line{stroke:#cbd5e1;stroke-width:2;stroke-dasharray:4 3}
+      .label{font:14px/1.2 sans-serif;fill:#1f2937}
+      .call{fill:#ef4444;font:13px/1 sans-serif}
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="transparent"/>
+  <!-- simple torso figure -->
+  <g transform="translate(60,20)">
+    <ellipse cx="120" cy="60" rx="40" ry="36" class="body"/>
+    <rect x="80" y="80" width="80" height="180" rx="40" class="body"/>
+    <rect x="60" y="120" width="40" height="110" rx="18" class="body"/>
+    <rect x="200" y="120" width="40" height="110" rx="18" class="body"/>
+
+    <!-- chest measurement line -->
+    <line x1="30" y1="110" x2="230" y2="110" class="line" />
+    <text x="240" y="106" class="label">Chest</text>
+    <!-- waist -->
+    <line x1="40" y1="180" x2="220" y2="180" class="line" />
+    <text x="240" y="176" class="label">Waist</text>
+    <!-- hip -->
+    <line x1="35" y1="260" x2="225" y2="260" class="line" />
+    <text x="240" y="256" class="label">Hip</text>
+
+    <!-- red dot markers -->
+    <circle cx="30" cy="110" r="4" fill="#ef4444"/>
+    <circle cx="230" cy="110" r="4" fill="#ef4444"/>
+    <circle cx="40" cy="180" r="4" fill="#ef4444"/>
+    <circle cx="220" cy="180" r="4" fill="#ef4444"/>
+    <circle cx="35" cy="260" r="4" fill="#ef4444"/>
+    <circle cx="225" cy="260" r="4" fill="#ef4444"/>
+  </g>
+</svg>

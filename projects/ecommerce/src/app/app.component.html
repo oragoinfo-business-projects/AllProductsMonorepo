@@ -6,4 +6,12 @@
   <p-button label="Check" />
 </div> -->
 
+<!-- cart button top-right -->
+<!-- <button class="fixed top-4 right-4 z-40 bg-white p-2 rounded-full shadow flex items-center" (click)="showCart = true" aria-label="Open cart">
+  <img src="assets/icons/cart.png" class="w-6 h-6" alt="cart" />
+</button> -->
+
+<!-- cart drawer -->
+<app-cart-drawer *ngIf="showCart" (close)="onClose()"></app-cart-drawer>
+
 <router-outlet></router-outlet>

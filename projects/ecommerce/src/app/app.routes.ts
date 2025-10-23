@@ -5,6 +5,11 @@ import { ProductDetailsWrapperComponent } from './Module/ProductDetails/componen
 import { CartWrapperComponent } from './Module/Cart/component/wrapper/cart-wrapper.component';
 import { OrderHistoryWrapperComponent } from './Module/OrderHistory/component/wrapper/order-history-wrapper.component';
 import { PlaceOrderWrapperComponent } from './Module/PlaceOrder/component/wrapper/place-order-wrapper.component';
+import { AccountLayoutComponent } from './Shared/pages/account-layout.component';
+import { ProfilePageComponent } from './Shared/pages/profile-page.component';
+import { OrdersPageComponent } from './Shared/pages/orders-page.component';
+import { AddressPageComponent } from './Shared/pages/address-page.component';
+import { WishlistPageComponent } from './Shared/pages/wishlist-page.component';
 
 export const routes: Routes = [
 
@@ -15,7 +20,7 @@ export const routes: Routes = [
     ]
   },
   {
-    path:'LandingPageWrapperComponent',
+    path:'',
     providers: [],
     children: [
       {path:'', component: LandingPageWrapperComponent}
@@ -54,6 +59,17 @@ export const routes: Routes = [
     providers: [],
     children: [
       {path: '', component: OrderHistoryWrapperComponent}
+    ]
+  },
+  {
+    path: 'account',
+    component: AccountLayoutComponent,
+    children: [
+      { path: '', redirectTo: 'profile', pathMatch: 'full' },
+      { path: 'profile', component: ProfilePageComponent },
+      { path: 'orders', component: OrdersPageComponent },
+      { path: 'address', component: AddressPageComponent },
+      { path: 'wishlist', component: WishlistPageComponent },
     ]
   },
 ];

@@ -1,0 +1,361 @@
+<div class="orders-container h-full flex flex-col bg-white rounded shadow p-0">
+  <!-- Header -->
+  <header class="orders-header px-6 py-4 border-b page-right-header" style="background:#f1f5ff;">
+    <h2 class="text-lg font-semibold">Orders</h2>
+  </header>
+
+  <!-- Content -->
+  <main class="orders-content px-6 py-6 overflow-auto flex-1">
+
+    <!-- LIST VIEW: grid of cards (shown when no order selected) -->
+    <div *ngIf="!selectedOrder" class="grid grid-cols-3 gap-6">
+      <div *ngFor="let order of orders" (click)="selectedOrder = order" class="order-card border rounded p-4 bg-white shadow-sm flex flex-col justify-between">
+        <!-- Card Header -->
+        <div class="order-card-header mb-3">
+          <div class="text-sm header-label">Order #</div>
+          <div class="text-base header-value font-semibold">{{order.number}}</div>
+        </div>
+
+        <!-- Card Content -->
+        <div class="order-card-content text-sm text-gray-600 mb-2">
+          <div class="content-row">Items: <span class="content-value font-semibold">{{order.items.length}}</span></div>
+          <div class="content-row">Date: <span class="content-value font-semibold">{{order.date | date:'mediumDate'}}</span></div>
+          <div class="content-row">Total: <span class="content-value font-semibold">{{order.total | currency}}</span></div>
+        </div>
+
+        <!-- Footer with images -->
+        <div class="order-card-footer mt-4 flex items-center gap-2">
+          <div *ngFor="let img of order.items | slice:0:4" class="w-10 h-10 rounded-full overflow-hidden border">
+            <img [src]="imgSrc(img)" alt="item" class="w-full h-full object-cover" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW: split layout when an order is selected -->
+    <div *ngIf="selectedOrder" class="order-detail flex gap-6">
+      <!-- Left narrow part: shows the selected card; match card width -->
+      <div class="order-brief">
+        <div class="order-card border rounded p-4 bg-white shadow-sm">
+          <div class="order-card-header mb-3">
+            <div class="text-sm header-label">Order #</div>
+            <div class="text-base header-value font-semibold">{{selectedOrder.number}}</div>
+          </div>
+
+          <div class="order-card-content text-sm text-gray-600 mb-2">
+            <div class="content-row">Items: <span class="content-value font-semibold">{{selectedOrder.items.length}}</span></div>
+            <div class="content-row">Date: <span class="content-value font-semibold">{{selectedOrder.date | date:'mediumDate'}}</span></div>
+            <div class="content-row">Total: <span class="content-value font-semibold">{{selectedOrder.total | currency}}</span></div>
+          </div>
+
+          <div class="order-card-footer mt-4 flex items-center gap-2">
+            <div *ngFor="let img of selectedOrder.items | slice:0:4" class="w-10 h-10 rounded-full overflow-hidden border">
+              <img [src]="imgSrc(img)" alt="item" class="w-full h-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right part: item list with actions -->
+      <div class="order-items flex-1 bg-white border rounded p-4 overflow-auto">
+        <div class="flex items-center justify-between mb-4">
+          <!-- When tracking, show 'Track Item' on the left and Back on the right -->
+          <div *ngIf="isTracking" class="text-md font-semibold">Track Item</div>
+
+          <!-- Normal flow titles -->
+          <h3 *ngIf="!isTracking && !cancelingItem && !returningItem && !replacingItem" class="text-md font-semibold">Items in {{selectedOrder.number}}</h3>
+          <h3 *ngIf="!isTracking && cancelingItem" class="text-md font-semibold">Cancel</h3>
+          <h3 *ngIf="!isTracking && returningItem" class="text-md font-semibold">Return</h3>
+          <h3 *ngIf="!isTracking && replacingItem" class="text-md font-semibold">Replace</h3>
+
+          <button class="text-sm text-gray-600 back-btn" (click)="goBack()" aria-label="Back">
+            <i class="fa fa-chevron-left" aria-hidden="true"></i>
+            <span>Back</span>
+          </button>
+        </div>
+
+        <!-- If we're cancelling an item, show the cancel section -->
+        <div *ngIf="cancelingItem" class="cancel-section w-full">
+          <!-- Row 1: two columns (image + details) -->
+          <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
+            <div style="flex:0 0 96px;">
+              <div class="w-24 h-24 bg-gray-100 overflow-hidden">
+                <img [src]="cancelingItem.src || imgSrc(cancelingItem)" alt="cancel-item" class="w-full h-full object-cover" />
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div class="font-semibold text-gray-800">{{cancelingItem.name}}</div>
+              <div class="text-sm text-gray-600">SKU: {{cancelingItem.sku}}</div>
+              <div class="text-sm text-gray-500">Status: {{cancelingItem.status}}</div>
+            </div>
+          </div>
+
+          <!-- Row 2: reason block -->
+          <div class="cancel-row" style="padding:15px 10px;">
+            <div class="cancel-header">
+              <div class="font-semibold">Reason for cancellation</div>
+            </div>
+            <div class="cancel-desc text-sm text-gray-600" style="margin-top:6px;">
+              Please tell us correct reason for cancellation. This information is only used to improve our service
+            </div>
+            <div style="margin-top:10px; border-top:1px solid rgba(0,0,0,0.06); margin-bottom:10px;"></div>
+
+            <div class="select-reason" style="margin-bottom:10px;">
+              <label *ngFor="let r of cancelReasons" style="display:block; margin:6px 0;">
+                <input type="radio" name="cancelReason" [value]="r" [(ngModel)]="cancelReason" />
+                <span style="margin-left:8px;">{{r}}</span>
+              </label>
+            </div>
+            <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
+
+            <div>
+              <textarea [(ngModel)]="cancelComment" style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;" placeholder="Comments (optional)"></textarea>
+            </div>
+          </div>
+
+          <!-- Row 3: refund amount + refund button -->
+          <div class="cancel-row" style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div class="text-sm text-gray-600">Refund Amount</div>
+              <div class="font-semibold">₹ {{ getRefundAmount(cancelingItem) }}</div>
+            </div>
+            <div>
+              <button (click)="submitCancellation()" class="refund-btn" style="padding:12px 80px;">Refund</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- If we're returning an item, show the return section (same layout but header 'Return') -->
+        <div *ngIf="returningItem" class="cancel-section w-full">
+          <!-- Row 1: two columns (image + details) -->
+          <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
+            <div style="flex:0 0 96px;">
+              <div class="w-24 h-24 bg-gray-100 overflow-hidden">
+                <img [src]="returningItem.src || imgSrc(returningItem)" alt="return-item" class="w-full h-full object-cover" />
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div class="font-semibold text-gray-800">{{returningItem.name}}</div>
+              <div class="text-sm text-gray-600">SKU: {{returningItem.sku}}</div>
+              <div class="text-sm text-gray-500">Status: {{returningItem.status}}</div>
+            </div>
+          </div>
+
+          <!-- Row 2: reason block -->
+          <div class="cancel-row" style="padding:15px 10px;">
+            <div class="cancel-header">
+              <div class="font-semibold">Reason for return</div>
+            </div>
+            <div class="cancel-desc text-sm text-gray-600" style="margin-top:6px;">
+              Please tell us correct reason for return. This information is only used to improve our service
+            </div>
+            <div style="margin-top:10px; border-top:1px solid rgba(0,0,0,0.06); margin-bottom:10px;"></div>
+
+            <div class="select-reason" style="margin-bottom:10px;">
+              <label *ngFor="let r of cancelReasons" style="display:block; margin:6px 0;">
+                <input type="radio" name="returnReason" [value]="r" [(ngModel)]="returnReason" />
+                <span style="margin-left:8px;">{{r}}</span>
+              </label>
+            </div>
+            <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
+
+            <div>
+              <textarea [(ngModel)]="returnComment" style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;" placeholder="Comments (optional)"></textarea>
+            </div>
+          </div>
+
+          <!-- Row 3: refund amount + refund button -->
+          <div class="cancel-row" style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div class="text-sm text-gray-600">Refund Amount</div>
+              <div class="font-semibold">₹ {{ getRefundAmount(returningItem) }}</div>
+            </div>
+            <div>
+              <button (click)="submitReturn()" class="refund-btn" style="padding:12px 80px;">Refund</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- If we're replacing an item, show the replace section -->
+        <div *ngIf="replacingItem" class="cancel-section w-full">
+          <!-- Row 1: two columns (image + details) -->
+          <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
+            <div style="flex:0 0 96px;">
+              <div class="w-24 h-24 bg-gray-100 overflow-hidden">
+                <img [src]="replacingItem.src || imgSrc(replacingItem)" alt="replace-item" class="w-full h-full object-cover" />
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div class="font-semibold text-gray-800">{{replacingItem.name}}</div>
+              <div class="text-sm text-gray-600">SKU: {{replacingItem.sku}}</div>
+              <div class="text-sm text-gray-500">Status: {{replacingItem.status}}</div>
+            </div>
+          </div>
+
+          <!-- Row 2: options -->
+          <div class="cancel-row" style="padding:15px 10px;">
+            <div class="font-semibold">Replace with?</div>
+            <div style="margin-top:8px;">
+              <label style="display:block; margin-bottom:8px;">
+                <input type="radio" name="replaceOption" value="same-size" [(ngModel)]="replaceOption" />
+                <span style="margin-left:8px;">Same item in different size</span>
+              </label>
+              <label style="display:block; margin-bottom:8px;">
+                <input type="radio" name="replaceOption" value="new-item" [(ngModel)]="replaceOption" />
+                <span style="margin-left:8px;">New item</span>
+              </label>
+            </div>
+            <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
+
+            <!-- same-size details -->
+            <div *ngIf="replaceOption === 'same-size'">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div class="font-semibold">Select replacement size</div>
+                  <div style="color:#9ca3af;">Original size: 36</div>
+                </div>
+                <div class="size-chart-link" style="cursor:pointer;" (click)="showSizeChart = true">Size Chart</div>
+              </div>
+
+              <div class="size-selector mt-3">
+                <div *ngFor="let s of sizeOptions" class="inline-block">
+                  <div
+                    class="size-circle"
+                    [class.selected]="selectedSize === s.value"
+                    [class.struck]="s.struck"
+                    [class.disabled]="s.disabled"
+                    (click)="selectSize(s)"
+                    role="button"
+                    [attr.aria-disabled]="s.disabled"
+                    title="{{ s.label }}"
+                  >
+                    <span>{{ s.label }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                <button class="replace-btn" (click)="submitReplaceSameSize()">Replace</button>
+              </div>
+            </div>
+
+            <!-- new-item details -->
+            <div *ngIf="replaceOption === 'new-item'" style="margin-top:8px;">
+              <div style="color:#374151">
+                Item can be replaced until it is not <strong>dispatched</strong>, select the <strong>replace</strong> button below and the item price will be credited to your wallet. After that go ahead and shop for new items and use the money from the wallet
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                <button class="replace-btn" (click)="submitReplaceNewItem()">Replace</button>
+              </div>
+              <div *ngIf="walletMessage" style="margin-top:8px; color:#10b981">{{walletMessage}}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Size Chart Modal -->
+        <div *ngIf="showSizeChart" class="size-chart-backdrop" (click)="showSizeChart = false">
+          <div class="size-chart-modal" (click)="$event.stopPropagation()">
+            <div class="size-chart-header">
+              <div class="font-semibold">Size Chart</div>
+              <button class="size-chart-close" (click)="showSizeChart = false" aria-label="Close">&times;</button>
+            </div>
+            <div class="size-chart-body">
+              <!-- Tabs row -->
+              <div class="size-chart-tabs">
+                <div class="size-chart-tab" [class.active]="sizeChartTab === 'chart'" (click)="sizeChartTab = 'chart'">Size chart</div>
+                <div class="size-chart-tab" [class.active]="sizeChartTab === 'measure'" (click)="sizeChartTab = 'measure'">How to measure</div>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+                  <div class="unit-toggle">
+                    <div class="unit-toggle-oval" (click)="sizeUnit = (sizeUnit === 'cm' ? 'in' : 'cm')">
+                      <div class="unit-toggle-knob" [class.unit-toggle-on]="sizeUnit === 'in'" style="margin-left:3px;"></div>
+                    </div>
+                    <div style="font-size:12px; color:#6b7280">{{sizeUnit}}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab content -->
+              <div *ngIf="sizeChartTab === 'chart'">
+                <p class="text-sm text-gray-600">Approximate body measurements. Use this to find the best fit.</p>
+                <table class="size-chart-table mt-3">
+                  <thead>
+                    <tr>
+                      <th>Size</th>
+                      <th>Chest ({{sizeUnit}})</th>
+                      <th>Waist ({{sizeUnit}})</th>
+                      <th>Front Length ({{sizeUnit}})</th>
+                      <th>Hip ({{sizeUnit}})</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let s of sizeOptions">
+                      <td>{{s.value}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 86 : (s.value === 30) ? 91 : (s.value === 32) ? 96 : (s.value === 34) ? 101 : 106) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 72 : (s.value === 30) ? 77 : (s.value === 32) ? 82 : (s.value === 34) ? 87 : 92) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 62 : (s.value === 30) ? 63 : (s.value === 32) ? 64 : (s.value === 34) ? 65 : 66) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 88 : (s.value === 30) ? 93 : (s.value === 32) ? 98 : (s.value === 34) ? 103 : 108) }} {{sizeUnit}}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div *ngIf="sizeChartTab === 'measure'">
+                <div class="measure-figure">
+                  <img src="/assets/images/how_to_measure_image.jpeg" alt="How to measure" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tracking view (replaces items list) -->
+        <div *ngIf="isTracking">
+          <div *ngIf="currentStages && currentStages.length" class="track-section">
+            <div class="track-container">
+              <ng-container *ngFor="let st of currentStages; let i = index; let last = last">
+                <div class="track-stage">
+                  <div class="track-timeline">
+                    <div class="track-item">
+                      <div class="track-circle" [ngClass]="{'completed': st.completed, 'pending': !st.completed}">
+                        <i class="fa fa-check" style="font-size:12px;"></i>
+                      </div>
+                      <div *ngIf="!last" class="track-line" [ngClass]="{'completed': currentStages[i].completed && currentStages[i+1].completed, 'pending': !(currentStages[i].completed && currentStages[i+1].completed)}"></div>
+                    </div>
+                  </div>
+
+                  <div class="track-content">
+                    <span class="track-label" [ngClass]="{'completed': st.completed, 'pending': !st.completed}">{{st.title}}</span>
+                    <span class="track-meta">{{st.word}} <span>{{ formatStageDate(st.date) }}</span></span>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div *ngIf="!currentStages || !currentStages.length" class="text-sm text-gray-600">MultiClient tracking details are in progress — update `projects/ecommerce/src/app/Shared/config/config.json` to configure.</div>
+        </div>
+
+        <!-- Items list when not cancelling -->
+        <div *ngIf="!isTracking && !cancelingItem && !returningItem && !replacingItem">
+          <div *ngFor="let item of selectedOrder.items; let last = last" class="item-row flex items-center justify-between gap-4 py-3" [class.last-item]="last">
+            <div class="flex items-center gap-4">
+              <div class="item-image w-16 h-16 bg-gray-100 rounded-sm overflow-hidden flex-shrink-0">
+                <img [src]="item.src" alt="item" class="w-full h-full object-cover" />
+              </div>
+              <div>
+                <div class="font-semibold text-gray-800">{{item.name}}</div>
+                <div class="text-sm text-gray-600">SKU: {{item.sku}}</div>
+                <div class="text-sm text-gray-500">Status: {{item.status}}</div>
+              </div>
+            </div>
+
+            <div class="item-actions flex-shrink-0 flex gap-2">
+              <button *ngFor="let a of actionButtonsFor(item)" (click)="onAction(item, a)" class="px-3 py-1 text-sm rounded border bg-white hover:bg-gray-50">{{a}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
