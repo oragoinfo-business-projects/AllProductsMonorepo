@@ -9,18 +9,114 @@
 
     <!-- LIST VIEW: grid of cards (shown when no order selected) -->
     <div *ngIf="!selectedOrder" class="grid grid-cols-3 gap-6">
-      <div *ngFor="let order of orders" (click)="selectedOrder = order" class="order-card border rounded p-4 bg-white shadow-sm flex flex-col justify-between">
+      <div *ngFor="let order of orders" (click)="selectOrder(order)"
+        class="order-card border rounded p-4 bg-white shadow-sm flex flex-col justify-between">
         <!-- Card Header -->
         <div class="order-card-header mb-3">
-          <div class="text-sm header-label">Order #</div>
-          <div class="text-base header-value font-semibold">{{order.number}}</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="text-sm header-label">Order #</div>
+            <div class="header-value header-value-inline font-semibold">{{order.number}}</div>
+          </div>
+        </div>
+
+        <!-- View Return Details: swaps the items list for return info -->
+        <div *ngIf="viewReturnItem" class="view-cancel-section">
+          <div class="view-cancel-row">
+            <div class="view-cancel-image"
+              style="width:120px; display:flex; align-items:center; justify-content:center;">
+              <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+                <div
+                  style="width:40px; height:40px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center;">
+                  <i class="fa fa-undo" style="color:#fff; font-size:16px;"></i>
+                </div>
+              </div>
+            </div>
+            <div class="view-cancel-details">
+              <div class="cancelled-header">Returned</div>
+              <div class="cancelled-desc">Item has been Returned</div>
+              <div class="refund-line" style="margin-top:6px;">
+                <span class="label" style="color:#2563eb; font-weight:600;">Refund Initiated:</span>
+                <span class="refund-amount">Rs 479.00</span>
+                <span class="refund-meta"> on Mon,20 Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item details footer: image | details | action button (three columns, light gray background) -->
+          <div class="cancel-item-footer"
+            style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+            <div class="cancel-item-row" style="display:flex; align-items:center; gap:10px;">
+              <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                style="width:64px; height:64px; background-color: #e5e7eb;">
+                <img [src]="viewReturnItem.src || imgSrc(viewReturnItem)" alt="item"
+                  class="w-full h-full object-cover" />
+              </div>
+              <div class="cancel-item-col cancel-item-details" style="flex:1 1 auto; margin-left:10px;">
+                <div class="font-semibold text-gray-800">{{ viewReturnItem.name }}</div>
+                <div class="text-sm text-gray-600">SKU: {{ viewReturnItem.sku }}</div>
+                <div class="text-sm text-gray-500">Status: {{ viewReturnItem.status }}</div>
+              </div>
+              <div class="cancel-item-col cancel-item-action" style="flex:0 0 auto; text-align:right;">
+                <button class="view-refund-btn px-3 py-1 text-sm rounded"
+                  (click)="viewRefundStatus(viewReturnItem)">View Refund
+                  Status</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- View Replacement Details: swaps the items list for replacement info -->
+        <div *ngIf="viewReplacementItem" class="view-cancel-section">
+          <div class="view-cancel-row">
+            <div class="view-cancel-image"
+              style="width:120px; display:flex; align-items:center; justify-content:center;">
+              <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+                <div
+                  style="width:40px; height:40px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center;">
+                  <i class="fa fa-exchange-alt" style="color:#fff; font-size:16px;"></i>
+                </div>
+              </div>
+            </div>
+            <div class="view-cancel-details">
+              <div class="cancelled-header">Replaced</div>
+              <div class="cancelled-desc">Item has been replaced</div>
+              <div class="refund-line" style="margin-top:6px;">
+                <span class="label" style="color:#2563eb; font-weight:600;">Refund Initiated:</span>
+                <span class="refund-amount">Rs 479.00</span>
+                <span class="refund-meta"> on Mon,20 Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item details footer: image | details | action button (three columns, light gray background) -->
+          <div class="cancel-item-footer"
+            style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+            <div class="cancel-item-row" style="display:flex; align-items:center; gap:10px;">
+              <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                style="width:64px; height:64px; background-color: #e5e7eb;">
+                <img [src]="viewReplacementItem.src || imgSrc(viewReplacementItem)" alt="item"
+                  class="w-full h-full object-cover" />
+              </div>
+              <div class="cancel-item-col cancel-item-details" style="flex:1 1 auto; margin-left:10px;">
+                <div class="font-semibold text-gray-800">{{ viewReplacementItem.name }}</div>
+                <div class="text-sm text-gray-600">SKU: {{ viewReplacementItem.sku }}</div>
+                <div class="text-sm text-gray-500">Status: {{ viewReplacementItem.status }}</div>
+              </div>
+              <div class="cancel-item-col cancel-item-action" style="flex:0 0 auto; text-align:right;">
+                <button class="view-refund-btn px-3 py-1 text-sm rounded"
+                  (click)="viewRefundStatus(viewReplacementItem)">View
+                  Refund Status</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Card Content -->
         <div class="order-card-content text-sm text-gray-600 mb-2">
           <div class="content-row">Items: <span class="content-value font-semibold">{{order.items.length}}</span></div>
-          <div class="content-row">Date: <span class="content-value font-semibold">{{order.date | date:'mediumDate'}}</span></div>
-          <div class="content-row">Total: <span class="content-value font-semibold">{{order.total | currency}}</span></div>
+          <div class="content-row">Date: <span class="content-value font-semibold">{{order.date |
+              date:'mediumDate'}}</span></div>
+          <div class="content-row">Total: <span class="content-value font-semibold">{{order.total | currency}}</span>
+          </div>
         </div>
 
         <!-- Footer with images -->
@@ -38,18 +134,24 @@
       <div class="order-brief">
         <div class="order-card border rounded p-4 bg-white shadow-sm">
           <div class="order-card-header mb-3">
-            <div class="text-sm header-label">Order #</div>
-            <div class="text-base header-value font-semibold">{{selectedOrder.number}}</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="text-sm header-label">Order #</div>
+              <div class="header-value header-value-inline font-semibold">{{selectedOrder.number}}</div>
+            </div>
           </div>
 
           <div class="order-card-content text-sm text-gray-600 mb-2">
-            <div class="content-row">Items: <span class="content-value font-semibold">{{selectedOrder.items.length}}</span></div>
-            <div class="content-row">Date: <span class="content-value font-semibold">{{selectedOrder.date | date:'mediumDate'}}</span></div>
-            <div class="content-row">Total: <span class="content-value font-semibold">{{selectedOrder.total | currency}}</span></div>
+            <div class="content-row">Items: <span
+                class="content-value font-semibold">{{selectedOrder.items.length}}</span></div>
+            <div class="content-row">Date: <span class="content-value font-semibold">{{selectedOrder.date |
+                date:'mediumDate'}}</span></div>
+            <div class="content-row">Total: <span class="content-value font-semibold">{{selectedOrder.total |
+                currency}}</span></div>
           </div>
 
           <div class="order-card-footer mt-4 flex items-center gap-2">
-            <div *ngFor="let img of selectedOrder.items | slice:0:4" class="w-10 h-10 rounded-full overflow-hidden border">
+            <div *ngFor="let img of selectedOrder.items | slice:0:4"
+              class="w-10 h-10 rounded-full overflow-hidden border">
               <img [src]="imgSrc(img)" alt="item" class="w-full h-full object-cover" />
             </div>
           </div>
@@ -63,10 +165,18 @@
           <div *ngIf="isTracking" class="text-md font-semibold">Track Item</div>
 
           <!-- Normal flow titles -->
-          <h3 *ngIf="!isTracking && !cancelingItem && !returningItem && !replacingItem" class="text-md font-semibold">Items in {{selectedOrder.number}}</h3>
+          <h3
+            *ngIf="!isTracking && !cancelingItem && !returningItem && !replacingItem && !rateReviewItem && !viewCancellationItem && !viewReplacementItem && !viewReturnItem && !complainingAboutItem"
+            class="text-md font-semibold">Items in {{selectedOrder.number}}</h3>
           <h3 *ngIf="!isTracking && cancelingItem" class="text-md font-semibold">Cancel</h3>
           <h3 *ngIf="!isTracking && returningItem" class="text-md font-semibold">Return</h3>
           <h3 *ngIf="!isTracking && replacingItem" class="text-md font-semibold">Replace</h3>
+          <h3 *ngIf="!isTracking && rateReviewItem" class="text-md font-semibold">Rate & Review</h3>
+          <h3 *ngIf="!isTracking && viewCancellationItem" class="text-md font-semibold">View Cancellation Details</h3>
+          <h3 *ngIf="!isTracking && viewRefundItem" class="text-md font-semibold">View Refund Details</h3>
+          <h3 *ngIf="!isTracking && viewReplacementItem" class="text-md font-semibold">View Replacement Details</h3>
+          <h3 *ngIf="!isTracking && viewReturnItem" class="text-md font-semibold">View Return Details</h3>
+          <h3 *ngIf="!isTracking && complainingAboutItem" class="text-md font-semibold">Complain</h3>
 
           <button class="text-sm text-gray-600 back-btn" (click)="goBack()" aria-label="Back">
             <i class="fa fa-chevron-left" aria-hidden="true"></i>
@@ -80,7 +190,8 @@
           <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
             <div style="flex:0 0 96px;">
               <div class="w-24 h-24 bg-gray-100 overflow-hidden">
-                <img [src]="cancelingItem.src || imgSrc(cancelingItem)" alt="cancel-item" class="w-full h-full object-cover" />
+                <img [src]="cancelingItem.src || imgSrc(cancelingItem)" alt="cancel-item"
+                  class="w-full h-full object-cover" />
               </div>
             </div>
             <div style="flex:1;">
@@ -109,18 +220,21 @@
             <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
 
             <div>
-              <textarea [(ngModel)]="cancelComment" style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;" placeholder="Comments (optional)"></textarea>
+              <textarea [(ngModel)]="cancelComment"
+                style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;"
+                placeholder="Comments (optional)"></textarea>
             </div>
           </div>
 
           <!-- Row 3: refund amount + refund button -->
-          <div class="cancel-row" style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
+          <div class="cancel-row"
+            style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
             <div>
               <div class="text-sm text-gray-600">Refund Amount</div>
               <div class="font-semibold">₹ {{ getRefundAmount(cancelingItem) }}</div>
             </div>
             <div>
-              <button (click)="submitCancellation()" class="refund-btn" style="padding:12px 80px;">Refund</button>
+              <button (click)="submitCancellation()" class="refund-btn">Refund</button>
             </div>
           </div>
         </div>
@@ -131,7 +245,8 @@
           <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
             <div style="flex:0 0 96px;">
               <div class="w-24 h-24 bg-gray-100 overflow-hidden">
-                <img [src]="returningItem.src || imgSrc(returningItem)" alt="return-item" class="w-full h-full object-cover" />
+                <img [src]="returningItem.src || imgSrc(returningItem)" alt="return-item"
+                  class="w-full h-full object-cover" />
               </div>
             </div>
             <div style="flex:1;">
@@ -160,18 +275,21 @@
             <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
 
             <div>
-              <textarea [(ngModel)]="returnComment" style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;" placeholder="Comments (optional)"></textarea>
+              <textarea [(ngModel)]="returnComment"
+                style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;"
+                placeholder="Comments (optional)"></textarea>
             </div>
           </div>
 
           <!-- Row 3: refund amount + refund button -->
-          <div class="cancel-row" style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
+          <div class="cancel-row"
+            style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
             <div>
               <div class="text-sm text-gray-600">Refund Amount</div>
               <div class="font-semibold">₹ {{ getRefundAmount(returningItem) }}</div>
             </div>
             <div>
-              <button (click)="submitReturn()" class="refund-btn" style="padding:12px 80px;">Refund</button>
+              <button (click)="submitReturn()" class="refund-btn">Refund</button>
             </div>
           </div>
         </div>
@@ -182,7 +300,8 @@
           <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
             <div style="flex:0 0 96px;">
               <div class="w-24 h-24 bg-gray-100 overflow-hidden">
-                <img [src]="replacingItem.src || imgSrc(replacingItem)" alt="replace-item" class="w-full h-full object-cover" />
+                <img [src]="replacingItem.src || imgSrc(replacingItem)" alt="replace-item"
+                  class="w-full h-full object-cover" />
               </div>
             </div>
             <div style="flex:1;">
@@ -219,16 +338,9 @@
 
               <div class="size-selector mt-3">
                 <div *ngFor="let s of sizeOptions" class="inline-block">
-                  <div
-                    class="size-circle"
-                    [class.selected]="selectedSize === s.value"
-                    [class.struck]="s.struck"
-                    [class.disabled]="s.disabled"
-                    (click)="selectSize(s)"
-                    role="button"
-                    [attr.aria-disabled]="s.disabled"
-                    title="{{ s.label }}"
-                  >
+                  <div class="size-circle" [class.selected]="selectedSize === s.value" [class.struck]="s.struck"
+                    [class.disabled]="s.disabled" (click)="selectSize(s)" role="button"
+                    [attr.aria-disabled]="s.disabled" title="{{ s.label }}">
                     <span>{{ s.label }}</span>
                   </div>
                 </div>
@@ -242,12 +354,66 @@
             <!-- new-item details -->
             <div *ngIf="replaceOption === 'new-item'" style="margin-top:8px;">
               <div style="color:#374151">
-                Item can be replaced until it is not <strong>dispatched</strong>, select the <strong>replace</strong> button below and the item price will be credited to your wallet. After that go ahead and shop for new items and use the money from the wallet
+                Item can be replaced until it is not <strong>dispatched</strong>, select the <strong>replace</strong>
+                button below and the item price will be credited to your wallet. After that go ahead and shop for new
+                items and use the money from the wallet
               </div>
               <div style="display:flex; justify-content:flex-end; margin-top:12px;">
                 <button class="replace-btn" (click)="submitReplaceNewItem()">Replace</button>
               </div>
               <div *ngIf="walletMessage" style="margin-top:8px; color:#10b981">{{walletMessage}}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- If we're complaining about an item, show the complaint section -->
+        <div *ngIf="complainingAboutItem" class="cancel-section w-full">
+          <!-- Row 1: two columns (image + details) -->
+          <div class="cancel-row border-b" style="padding:15px 10px; display:flex; gap:12px; align-items:center;">
+            <div style="flex:0 0 96px;">
+              <div class="w-24 h-24 bg-gray-100 overflow-hidden">
+                <img [src]="complainingAboutItem.src || imgSrc(complainingAboutItem)" alt="cancel-item"
+                  class="w-full h-full object-cover" />
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div class="font-semibold text-gray-800">{{complainingAboutItem.name}}</div>
+              <div class="text-sm text-gray-600">SKU: {{complainingAboutItem.sku}}</div>
+              <div class="text-sm text-gray-500">Status: {{complainingAboutItem.status}}</div>
+            </div>
+          </div>
+
+          <!-- Row 2: reason block -->
+          <div class="cancel-row" style="padding:15px 10px;">
+            <div class="cancel-header">
+              <div class="font-semibold">Reason for complain</div>
+            </div>
+            <div class="cancel-desc text-sm text-gray-600" style="margin-top:6px;">
+              Please tell us correct reason for complain. This information is only used to improve our service
+            </div>
+            <div style="margin-top:10px; border-top:1px solid rgba(0,0,0,0.06); margin-bottom:10px;"></div>
+
+            <div class="select-reason" style="margin-bottom:10px;">
+              <label *ngFor="let r of complaintReasons" style="display:block; margin:6px 0;">
+                <input type="radio" name="complaintReason" [value]="r" [(ngModel)]="complaintReason" />
+                <span style="margin-left:8px;">{{r}}</span>
+              </label>
+            </div>
+            <div style="border-top:1px solid rgba(0,0,0,0.06); margin-top:10px; margin-bottom:10px;"></div>
+
+            <div>
+              <textarea [(ngModel)]="complaintComment"
+                style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;"
+                placeholder="Comments (optional)"></textarea>
+            </div>
+          </div>
+
+          <!-- Row 3: refund amount + refund button -->
+          <div class="cancel-row"
+            style="padding:15px 10px; display:flex; align-items:center; justify-content:space-between;">
+            <div></div>
+            <div>
+              <button (click)="submitComplaint()" class="refund-btn">Submit</button>
             </div>
           </div>
         </div>
@@ -262,12 +428,15 @@
             <div class="size-chart-body">
               <!-- Tabs row -->
               <div class="size-chart-tabs">
-                <div class="size-chart-tab" [class.active]="sizeChartTab === 'chart'" (click)="sizeChartTab = 'chart'">Size chart</div>
-                <div class="size-chart-tab" [class.active]="sizeChartTab === 'measure'" (click)="sizeChartTab = 'measure'">How to measure</div>
+                <div class="size-chart-tab" [class.active]="sizeChartTab === 'chart'" (click)="sizeChartTab = 'chart'">
+                  Size chart</div>
+                <div class="size-chart-tab" [class.active]="sizeChartTab === 'measure'"
+                  (click)="sizeChartTab = 'measure'">How to measure</div>
                 <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
                   <div class="unit-toggle">
                     <div class="unit-toggle-oval" (click)="sizeUnit = (sizeUnit === 'cm' ? 'in' : 'cm')">
-                      <div class="unit-toggle-knob" [class.unit-toggle-on]="sizeUnit === 'in'" style="margin-left:3px;"></div>
+                      <div class="unit-toggle-knob" [class.unit-toggle-on]="sizeUnit === 'in'" style="margin-left:3px;">
+                      </div>
                     </div>
                     <div style="font-size:12px; color:#6b7280">{{sizeUnit}}</div>
                   </div>
@@ -290,10 +459,14 @@
                   <tbody>
                     <tr *ngFor="let s of sizeOptions">
                       <td>{{s.value}}</td>
-                      <td>{{ toUnit((s.value === 28) ? 86 : (s.value === 30) ? 91 : (s.value === 32) ? 96 : (s.value === 34) ? 101 : 106) }} {{sizeUnit}}</td>
-                      <td>{{ toUnit((s.value === 28) ? 72 : (s.value === 30) ? 77 : (s.value === 32) ? 82 : (s.value === 34) ? 87 : 92) }} {{sizeUnit}}</td>
-                      <td>{{ toUnit((s.value === 28) ? 62 : (s.value === 30) ? 63 : (s.value === 32) ? 64 : (s.value === 34) ? 65 : 66) }} {{sizeUnit}}</td>
-                      <td>{{ toUnit((s.value === 28) ? 88 : (s.value === 30) ? 93 : (s.value === 32) ? 98 : (s.value === 34) ? 103 : 108) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 86 : (s.value === 30) ? 91 : (s.value === 32) ? 96 : (s.value ===
+                        34) ? 101 : 106) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 72 : (s.value === 30) ? 77 : (s.value === 32) ? 82 : (s.value ===
+                        34) ? 87 : 92) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 62 : (s.value === 30) ? 63 : (s.value === 32) ? 64 : (s.value ===
+                        34) ? 65 : 66) }} {{sizeUnit}}</td>
+                      <td>{{ toUnit((s.value === 28) ? 88 : (s.value === 30) ? 93 : (s.value === 32) ? 98 : (s.value ===
+                        34) ? 103 : 108) }} {{sizeUnit}}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -319,12 +492,15 @@
                       <div class="track-circle" [ngClass]="{'completed': st.completed, 'pending': !st.completed}">
                         <i class="fa fa-check" style="font-size:12px;"></i>
                       </div>
-                      <div *ngIf="!last" class="track-line" [ngClass]="{'completed': currentStages[i].completed && currentStages[i+1].completed, 'pending': !(currentStages[i].completed && currentStages[i+1].completed)}"></div>
+                      <div *ngIf="!last" class="track-line"
+                        [ngClass]="{'completed': currentStages[i].completed && currentStages[i+1].completed, 'pending': !(currentStages[i].completed && currentStages[i+1].completed)}">
+                      </div>
                     </div>
                   </div>
 
                   <div class="track-content">
-                    <span class="track-label" [ngClass]="{'completed': st.completed, 'pending': !st.completed}">{{st.title}}</span>
+                    <span class="track-label"
+                      [ngClass]="{'completed': st.completed, 'pending': !st.completed}">{{st.title}}</span>
                     <span class="track-meta">{{st.word}} <span>{{ formatStageDate(st.date) }}</span></span>
                   </div>
                 </div>
@@ -332,12 +508,300 @@
             </div>
           </div>
 
-          <div *ngIf="!currentStages || !currentStages.length" class="text-sm text-gray-600">MultiClient tracking details are in progress — update `projects/ecommerce/src/app/Shared/config/config.json` to configure.</div>
+          <div *ngIf="!currentStages || !currentStages.length" class="text-sm text-gray-600">MultiClient tracking
+            details are in progress — update `projects/ecommerce/src/app/Shared/config/config.json` to configure.</div>
         </div>
 
         <!-- Items list when not cancelling -->
-        <div *ngIf="!isTracking && !cancelingItem && !returningItem && !replacingItem">
-          <div *ngFor="let item of selectedOrder.items; let last = last" class="item-row flex items-center justify-between gap-4 py-3" [class.last-item]="last">
+        <!-- View Cancellation Details section (replaces the items list) -->
+        <div *ngIf="viewCancellationItem" class="view-cancel-section">
+          <div class="view-cancel-row">
+            <div class="view-cancel-image">
+              <div class="cancel-overlay-circle">
+                <div class="cancel-overlay-cross">✕</div>
+              </div>
+            </div>
+
+
+            <div class="view-cancel-details">
+              <div class="cancelled-header">Cancelled</div>
+              <div class="cancelled-desc">Unfortunately we had to cancel your order due to unforseen circumstances</div>
+              <div class="refund-line">
+                <span class="label">Refund Initiated:</span>
+                <span class="refund-amount">Rs 479.00</span>
+                <span class="refund-meta"> on Mon,20 Oct</span>
+              </div>
+            </div>
+          </div>
+          <!-- Item details footer: image | details | action button -->
+          <div class="cancel-item-footer"
+            style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+            <div class="cancel-item-row">
+              <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                style="width:64px; height:64px; background-color: #e5e7eb;">
+                <img [src]="viewCancellationItem.src || imgSrc(viewCancellationItem)" alt="item"
+                  class="w-full h-full object-cover" />
+              </div>
+              <div class="cancel-item-col cancel-item-details">
+                <div class="font-semibold text-gray-800">{{ viewCancellationItem.name }}</div>
+                <div class="text-sm text-gray-600">SKU: {{ viewCancellationItem.sku }}</div>
+                <div class="text-sm text-gray-500">Status: {{ viewCancellationItem.status }}</div>
+              </div>
+              <div class="cancel-item-col cancel-item-action" style="text-align: right;">
+                <button class="view-refund-btn" (click)="viewRefundStatus(viewCancellationItem)">View Refund Status</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refund Status row: appears when user clicks View Refund Status -->
+          <div *ngIf="showRefundStatus && refundForItem === viewCancellationItem" class="refund-status"
+            style="margin-top:10px;">
+            <div class="refund-status-header">Refund Status</div>
+
+            <div class="refund-stages" style="margin-top:8px;">
+              <ng-container *ngFor="let s of refundStages; let i = index">
+                <div class="refund-stage" attr.data-stage-index="{{i}}">
+                  <div class="refund-circle" [class.completed]="s.completed">✓</div>
+                  <div class="refund-label" [class.completed]="s.completed">{{s.label}}</div>
+                </div>
+                <!-- connector element placed between stages; positioned via JS so it exactly touches circle borders -->
+                <div *ngIf="i < refundStages.length - 1" class="refund-connector"
+                  [class.completed]="s.completed && refundStages[i+1].completed" attr.data-connector-index="{{i}}">
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!-- View Replacement Details (detail-area) - show replacement info in the right pane -->
+        <div *ngIf="viewReplacementItem" class="view-cancel-section">
+          <div class="view-cancel-row">
+            <div class="view-cancel-image">
+              <div class="cancel-overlay-circle">
+                <div class="cancel-overlay-cross">↺</div>
+              </div>
+            </div>
+            <div class="view-cancel-details">
+              <div class="cancelled-header">Replaced</div>
+              <div class="cancelled-desc">This item was replaced and the replacement process details are shown below.
+              </div>
+              <div class="refund-line">
+                <span class="label">Refund Initiated:</span>
+                <span class="refund-amount">Rs 479.00</span>
+                <span class="refund-meta"> on Mon,20 Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item details footer: image | details | action button -->
+          <div class="cancel-item-footer"
+            style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+            <div class="cancel-item-row">
+              <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                style="width:64px; height:64px; background-color: #e5e7eb;">
+                <img [src]="viewReplacementItem.src || imgSrc(viewReplacementItem)" alt="item"
+                  class="w-full h-full object-cover" />
+              </div>
+              <div class="cancel-item-col cancel-item-details">
+                <div class="font-semibold text-gray-800">{{ viewReplacementItem.name }}</div>
+                <div class="text-sm text-gray-600">SKU: {{ viewReplacementItem.sku }}</div>
+                <div class="text-sm text-gray-500">Status: {{ viewReplacementItem.status }}</div>
+              </div>
+              <div class="cancel-item-col cancel-item-action" style="text-align: right;">
+                <button class="view-refund-btn" (click)="viewRefundStatus(viewReplacementItem)">View Refund Status</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refund Status row for replacement view -->
+          <div *ngIf="showRefundStatus && refundForItem === viewReplacementItem" class="refund-status"
+            style="margin-top:10px;">
+            <div class="refund-status-header">Refund Status</div>
+
+            <div class="refund-stages" style="margin-top:8px;">
+              <ng-container *ngFor="let s of refundStages; let i = index">
+                <div class="refund-stage" attr.data-stage-index="{{i}}">
+                  <div class="refund-circle" [class.completed]="s.completed">✓</div>
+                  <div class="refund-label" [class.completed]="s.completed">{{s.label}}</div>
+                </div>
+                <div *ngIf="i < refundStages.length - 1" class="refund-connector"
+                  [class.completed]="s.completed && refundStages[i+1].completed" attr.data-connector-index="{{i}}">
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- View Return Details (detail-area) - show return info in the right pane -->
+        <div *ngIf="viewReturnItem" class="view-cancel-section">
+          <div class="view-cancel-row">
+            <div class="view-cancel-image">
+              <div class="cancel-overlay-circle">
+                <div class="cancel-overlay-cross">↺</div>
+              </div>
+            </div>
+            <div class="view-cancel-details">
+              <div class="cancelled-header">Returned</div>
+              <div class="cancelled-desc">This item was returned and the return process details are shown below.</div>
+              <div class="refund-line">
+                <span class="label">Refund Initiated:</span>
+                <span class="refund-amount">Rs 479.00</span>
+                <span class="refund-meta"> on Mon,20 Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item details footer: image | details | action button -->
+          <div class="cancel-item-footer"
+            style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+            <div class="cancel-item-row">
+              <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                style="width:64px; height:64px; background-color: #e5e7eb;">
+                <img [src]="viewReturnItem.src || imgSrc(viewReturnItem)" alt="item"
+                  class="w-full h-full object-cover" />
+              </div>
+              <div class="cancel-item-col cancel-item-details">
+                <div class="font-semibold text-gray-800">{{ viewReturnItem.name }}</div>
+                <div class="text-sm text-gray-600">SKU: {{ viewReturnItem.sku }}</div>
+                <div class="text-sm text-gray-500">Status: {{ viewReturnItem.status }}</div>
+              </div>
+              <div class="cancel-item-col cancel-item-action" style="text-align: right;">
+                <button class="view-refund-btn" (click)="viewRefundStatus(viewReturnItem)">View Refund Status</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refund Status row for return view -->
+          <div *ngIf="showRefundStatus && refundForItem === viewReturnItem" class="refund-status"
+            style="margin-top:10px;">
+            <div class="refund-status-header">Refund Status</div>
+
+            <div class="refund-stages" style="margin-top:8px;">
+              <ng-container *ngFor="let s of refundStages; let i = index">
+                <div class="refund-stage" attr.data-stage-index="{{i}}">
+                  <div class="refund-circle" [class.completed]="s.completed">✓</div>
+                  <div class="refund-label" [class.completed]="s.completed">{{s.label}}</div>
+                </div>
+                <div *ngIf="i < refundStages.length - 1" class="refund-connector"
+                  [class.completed]="s.completed && refundStages[i+1].completed" attr.data-connector-index="{{i}}">
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- View Refund Details: parallel view to cancellation but with label substitutions -->
+          <div *ngIf="viewRefundItem" class="view-cancel-section">
+            <div class="view-cancel-row">
+              <div class="view-cancel-image">
+                <div class="cancel-overlay-circle">
+                  <div class="cancel-overlay-cross">↺</div>
+                </div>
+              </div>
+              <div class="view-cancel-details">
+                <div class="cancelled-header">Replaced</div>
+                <div class="cancelled-desc">This item was replaced and the refund / replacement process is in progress.
+                </div>
+                <div class="refund-line">
+                  <span class="label">Refund Initiated:</span>
+                  <span class="refund-amount">Rs 479.00</span>
+                  <span class="refund-meta"> on Mon,20 Oct</span>
+                </div>
+              </div>
+            </div>
+            <!-- Item details footer: image | details | action button -->
+            <div class="cancel-item-footer"
+              style="margin-top:12px; background-color: #f3f4f6; padding: 12px; border-radius: 6px;">
+              <div class="cancel-item-row">
+                <div class="cancel-item-col cancel-item-image rounded-sm overflow-hidden flex-shrink-0"
+                  style="width:64px; height:64px; background-color: #e5e7eb;">
+                  <img [src]="viewRefundItem.src || imgSrc(viewRefundItem)" alt="item"
+                    class="w-full h-full object-cover" />
+                </div>
+                <div class="cancel-item-col cancel-item-details">
+                  <div class="font-semibold text-gray-800">{{ viewRefundItem.name }}</div>
+                  <div class="text-sm text-gray-600">SKU: {{ viewRefundItem.sku }}</div>
+                  <div class="text-sm text-gray-500">Status: {{ viewRefundItem.status }}</div>
+                </div>
+                <div class="cancel-item-col cancel-item-action" style="text-align: right;">
+                  <button class="view-refund-btn" (click)="viewRefundStatus(viewRefundItem)">View Refund Status</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Refund Status row for refund view -->
+            <div *ngIf="showRefundStatus && refundForItem === viewRefundItem" class="refund-status"
+              style="margin-top:10px;">
+              <div class="refund-status-header">Refund Status</div>
+
+              <div class="refund-stages" style="margin-top:8px;">
+                <ng-container *ngFor="let s of refundStages; let i = index">
+                  <div class="refund-stage" attr.data-stage-index="{{i}}">
+                    <div class="refund-circle" [class.completed]="s.completed">✓</div>
+                    <div class="refund-label" [class.completed]="s.completed">{{s.label}}</div>
+                  </div>
+                  <!-- connector element placed between stages; positioned via JS so it exactly touches circle borders -->
+                  <div *ngIf="i < refundStages.length - 1" class="refund-connector"
+                    [class.completed]="s.completed && refundStages[i+1].completed" attr.data-connector-index="{{i}}">
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- Rate & Review section (replaces the items list) -->
+          <div *ngIf="rateReviewItem" class="rate-review-section">
+            <!-- Row 1: image (square) + details -->
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="flex:0 0 96px;">
+                <div style="width:96px; height:96px; background:#f3f4f6; overflow:hidden;">
+                  <img [src]="rateReviewItem.src || imgSrc(rateReviewItem)" alt="review-item"
+                    style="width:100%; height:100%; object-fit:cover; display:block;" />
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div class="font-semibold text-gray-800">{{rateReviewItem.name}}</div>
+                <div class="text-sm text-gray-600">SKU: {{rateReviewItem.sku}}</div>
+                <div class="text-sm text-gray-500">Status: {{rateReviewItem.status}}</div>
+              </div>
+            </div>
+            <!-- separator with 5px margin above & below -->
+            <div style="margin-top:5px; margin-bottom:5px; border-top:1px solid rgba(0,0,0,0.06);"></div>
+
+            <!-- Row 2: Rate label + 5 stars -->
+            <div>
+              <div class="font-semibold">Rate</div>
+              <ng-container *ngFor="let i of [0,1,2,3,4]; let idx = index">
+                <span role="button" (click)="onStarClick(idx)" class="star" [class.selected]="isStarSelected(idx)"
+                  [attr.aria-pressed]="isStarSelected(idx)" title="{{idx+1}} star" tabindex="0"
+                  (keydown.enter)="onStarClick(idx)" (keydown.space)="$event.preventDefault(); onStarClick(idx)">{{
+                  isStarSelected(idx) ? '★' : '☆' }}</span>
+              </ng-container>
+            </div>
+
+            <!-- separator with 5px margin above & below -->
+            <div style="margin-top:5px; margin-bottom:5px; border-top:1px solid rgba(0,0,0,0.06);"></div>
+
+            <!-- Row 3: Review label + textarea -->
+            <div>
+              <div class="font-semibold">Review</div>
+              <div style="margin-top:6px;">
+                <textarea [(ngModel)]="reviewText"
+                  style="width:80%; height:80px; resize:vertical; padding:8px; border:1px solid #e6eefc;"
+                  placeholder="Write your review (optional)"></textarea>
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button (click)="submitReview()" class="replace-btn">Submit</button>
+              </div>
+            </div>
+          </div>
+
+        <div *ngIf="selectedOrderFlag">
+          <div *ngFor="let item of selectedOrder.items; let last = last"
+            class="item-row flex items-center justify-between gap-4 py-3" [class.last-item]="last">
             <div class="flex items-center gap-4">
               <div class="item-image w-16 h-16 bg-gray-100 rounded-sm overflow-hidden flex-shrink-0">
                 <img [src]="item.src" alt="item" class="w-full h-full object-cover" />
@@ -350,7 +814,10 @@
             </div>
 
             <div class="item-actions flex-shrink-0 flex gap-2">
-              <button *ngFor="let a of actionButtonsFor(item)" (click)="onAction(item, a)" class="px-3 py-1 text-sm rounded border bg-white hover:bg-gray-50">{{a}}</button>
+              <button *ngFor="let a of actionButtonsFor(item)"
+                (click)="a === 'View Replacement Details' ? startViewReplacement(item) : (a === 'View Refund Details' ? startViewRefund(item) : onAction(item, a))"
+                type="button" class="order-action-btn"
+                [ngClass]="{'action-btn-red': isRedAction(a)}">{{a}}</button>
             </div>
           </div>
         </div>
